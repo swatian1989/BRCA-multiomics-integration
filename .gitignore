@@ -1,0 +1,24 @@
+# --- raw / cached data: re-creatable from GDC, cBioPortal and GEO (see analysis_audit_v2/README.md)
+GDCdata/
+*.rds
+*.RData
+.RData
+.Rhistory
+.Rapp.history
+.Rproj.user/
+*.tar.gz
+analysis_audit_v2/rds/
+analysis_audit_v2/external_data/
+# --- very large original result files (>15 MB); regenerate with the original scripts
+BRCA_multiomics_results/tables/limma_DMP_tumor_vs_normal.csv
+BRCA_multiomics_results/tables/RPPA_long_antibody_level.csv
+BRCA_multiomics_results/figures/publication/02_Methylation_DMP_volcano.pdf
+# --- OS clutter
+.DS_Store
+# --- results and manuscript are generated locally and are NOT published in this repository
+BRCA_multiomics_results/
+analysis_audit_v2/tables/
+analysis_audit_v2/figures/
+analysis_audit_v2/logs/
+analysis_audit_v2/manuscript/
+analysis_audit_v2/docs/
