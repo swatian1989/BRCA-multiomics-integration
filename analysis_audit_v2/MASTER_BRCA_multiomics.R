@@ -39,6 +39,7 @@ steps <- c(
   "19" = "19_demethylation_reexpression",      # 5-aza-dC re-expression in breast cancer cell lines (GSE22250, GSE71363)
   "20" = "20_celltype_deconvolution",          # EpiDISH cell-type fractions; Tier 1 robustness to composition
   "21" = "21_tnbc_subgroup",                   # prespecified TNBC subgroup with METABRIC and GSE69914 replication
+  "22" = "22_validation_shortlist",            # data-driven shortlist of genes, cell lines and CpGs for wet-lab validation
   "10" = "10_integrate_evidence_and_figures",  # evidence table by source + main figures
   "11" = "11_results_numbers",                 # numbers used in the manuscript
   "16" = "16_build_supplement_and_manuscript") # Supplementary workbook/figures + manuscript .docx

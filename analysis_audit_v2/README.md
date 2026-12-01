@@ -56,13 +56,14 @@ Rscript analysis_audit_v2/MASTER_BRCA_multiomics.R 07 09 10
 | `EXT_` | Independent cohorts with no TCGA patients: GSE15852, GSE42568, GSE69914, CPTAC-BRCA 2020 |
 | `MODEL_` | Cell or model Ribo-seq: none available |
 
-## 4. Added analyses (steps 19–21)
+## 4. Added analyses (steps 19–22)
 
 | Step | Analysis | Evidence source |
 |---|---|---|
 | 19 | Re-expression after 5-aza-2′-deoxycytidine in breast cancer cell lines (GSE22250, GSE71363), related to each line's CCLE promoter methylation | Cell model |
 | 20 | EpiDISH epithelial, fibroblast and immune fractions, with Tier 1 robustness in association, methylation and RNA models | TCGA |
 | 21 | Prespecified TNBC subgroup: TCGA TNBC Tier 1, heterogeneity versus non-TNBC, composition sensitivity, replication in METABRIC and GSE69914 | TCGA, plus independent cohorts |
+| 22 | Data-driven shortlist of genes, cell lines and CpG targets for wet-lab validation | TCGA, independent cohorts, CCLE |
 
 ## 5. Folder contents
 
