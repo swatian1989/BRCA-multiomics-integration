@@ -36,6 +36,9 @@ steps <- c(
   "15" = "15_enrichment",                      # GO enrichment of Tier 1 gene sets
   "17" = "17_ml_diagnostic",                   # ML diagnostic: nested patient-grouped CV (TCGA) + external GSE69914
   "18" = "18_ml_prognostic",                   # ML prognostic: TCGA-trained risk score, external METABRIC
+  "19" = "19_demethylation_reexpression",      # 5-aza-dC re-expression in breast cancer cell lines (GSE22250, GSE71363)
+  "20" = "20_celltype_deconvolution",          # EpiDISH cell-type fractions; Tier 1 robustness to composition
+  "21" = "21_tnbc_subgroup",                   # prespecified TNBC subgroup with METABRIC and GSE69914 replication
   "10" = "10_integrate_evidence_and_figures",  # evidence table by source + main figures
   "11" = "11_results_numbers",                 # numbers used in the manuscript
   "16" = "16_build_supplement_and_manuscript") # Supplementary workbook/figures + manuscript .docx
@@ -43,7 +46,7 @@ steps <- c(
 ## packages ----------------------------------------------------------------------
 cran <- c("data.table", "ggplot2", "ggrepel", "cowplot", "jsonlite", "httr", "matrixStats", "survival", "openxlsx", "officer", "flextable", "glmnet", "ranger", "xgboost", "pROC", "nnet", "BiocManager")
 bioc <- c("TCGAbiolinks", "SummarizedExperiment", "DESeq2", "limma", "BiocParallel", "minfi",
-          "IlluminaHumanMethylation450kanno.ilmn12.hg19", "org.Hs.eg.db", "AnnotationDbi", "GEOquery", "GO.db")
+          "IlluminaHumanMethylation450kanno.ilmn12.hg19", "org.Hs.eg.db", "AnnotationDbi", "GEOquery", "GO.db", "EpiDISH", "edgeR")
 miss_c <- cran[!vapply(cran, requireNamespace, logical(1), quietly = TRUE)]
 if (length(miss_c)) install.packages(miss_c)
 miss_b <- bioc[!vapply(bioc, requireNamespace, logical(1), quietly = TRUE)]

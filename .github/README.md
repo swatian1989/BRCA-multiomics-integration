@@ -1,6 +1,6 @@
 # Breast cancer multi-omics: covariate-adjusted methylation–expression integration with independent validation
 
-This repository contains the code of a reproducible R pipeline for patient-matched TCGA-BRCA analysis. It integrates RNA-seq, Illumina 450K DNA methylation and RPPA protein data. The pipeline also runs independent replication in GEO (GSE15852, GSE42568, GSE69914), METABRIC and CPTAC-BRCA 2020, cell-model evidence from CCLE and machine-learning analyses.
+This repository contains the code of a reproducible R pipeline for patient-matched TCGA-BRCA analysis. It integrates RNA-seq, Illumina 450K DNA methylation and RPPA protein data. The pipeline also runs independent replication in GEO (GSE15852, GSE42568, GSE69914), METABRIC and CPTAC-BRCA 2020, cell-model evidence from CCLE and from 5-aza-2′-deoxycytidine-treated breast cancer lines (GSE22250, GSE71363), cell-type deconvolution (EpiDISH), a prespecified triple-negative breast cancer (TNBC) subgroup analysis and machine-learning analyses.
 
 **Results are not published here.** Running the pipeline writes all tables and figures to `analysis_audit_v2/tables/` and `analysis_audit_v2/figures/` on your computer.
 

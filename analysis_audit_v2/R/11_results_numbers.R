@@ -28,5 +28,20 @@ if (file.exists(v)) { vv <- fread(v); out <- rbind(out, vv[, .(section = "Indepe
 c4 <- file.path(TAB, "validation_CPTAC2020_summary.csv")
 if (file.exists(c4)) { cc <- fread(c4); out <- rbind(out, cc[, .(section = "CPTAC-BRCA 2020", metric = paste(cohort, fifelse(is.na(tier), "", tier)),
   value = sprintf("genes=%d; median rho=%.3f; %%rho>0 & FDR<0.05=%.1f", genes, median_rho, pct_rho_pos_FDR05))]) }
+dm <- file.path(TAB, "demethylation_summary.csv")
+if (file.exists(dm)) { x <- fread(dm); out <- rbind(out, x[, .(section = "Demethylation (cell lines)", metric = paste(dataset, "|", set),
+  value = sprintf("genes=%d; median log2FC=%.3f; %%up=%.1f; %%induced FDR<0.05=%.1f; p vs background=%s; p vs RNA-only down=%s", genes, median_logFC, pct_up, pct_induced_FDR05, wilcox_p_vs_background, wilcox_p_vs_RNAonly_down))]) }
+mc <- file.path(TAB, "demethylation_mechanistic_summary.csv")
+if (file.exists(mc)) { x <- fread(mc); out <- rbind(out, x[, .(section = "Demethylation vs CCLE methylation", metric = meth_class,
+  value = sprintf("pairs=%d; median log2FC=%.3f; Wilcoxon p (meth vs unmeth)=%s; Spearman rho=%.3f (p=%s)", gene_line_pairs, median_logFC, wilcox_p_methylated_vs_unmethylated, spearman_rho_beta_vs_logFC, spearman_p))]) }
+dc <- file.path(TAB, "deconvolution_summary.csv")
+if (file.exists(dc)) { x <- fread(dc); out <- rbind(out, x[, .(section = "Cell-type composition", metric = paste(analysis, "(n =", n, ")"), value = paste(tier1_retained, criterion))]) }
+fs <- file.path(TAB, "deconvolution_fraction_summary.csv")
+if (file.exists(fs)) { x <- fread(fs); out <- rbind(out, x[, .(section = "EpiDISH fractions", metric = group, value = sprintf("n=%d; Epi=%.3f; Fib=%.3f; IC=%.3f; Spearman Epi vs CPE (tumours)=%.3f", n, median_Epi, median_Fib, median_IC, spearman_Epi_vs_CPE_tumours))]) }
+out <- rbind(out, grab("tnbc_summary.csv", "TNBC (prespecified)"))
+tr <- file.path(TAB, "tnbc_replication_summary.csv")
+if (file.exists(tr)) { x <- fread(tr); out <- rbind(out, x[, .(section = "TNBC replication", metric = cohort,
+  value = fifelse(is.na(pct_same_direction), sprintf("tumours=%d; tested=%d; %%inverse Tier1=%.1f vs background %.1f; Fisher p=%s", n_tumours, tnbc_tier1_tested, pct_inverse_tier1, pct_inverse_background, fisher_p),
+                  sprintf("TNBC=%d; reference=%d; tested=%d; %%same direction=%.1f; binomial p=%s", n_tnbc, n_reference, tnbc_tier1_tested, pct_same_direction, binomial_p)))]) }
 write_tab(out, "results_numbers.csv")
 print(out, nrows = 200)

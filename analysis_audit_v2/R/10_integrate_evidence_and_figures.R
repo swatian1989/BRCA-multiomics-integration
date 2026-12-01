@@ -102,28 +102,31 @@ if (length(t4)) write_tab(rbindlist(t4), "main_table4_ml_performance.csv")
 
 ## ============================================================= Figure 1: design
 fl <- rd("sample_flow.csv"); gf <- function(k) fl[grepl(k, step, fixed = TRUE), n][1]
+ry <- seq(5.6, 0.8, length.out = 7)
 box <- data.table(
-  x = c(1, 1, 1, 3, 3, 3, 5, 5, 5, 5, 5, 5),
-  y = c(5, 3.6, 2.2, 5, 3.6, 2.2, 5.4, 4.5, 3.6, 2.7, 1.8, 0.9),
+  x = c(1, 1, 1, 3, 3, 3, 3, rep(5, 7)),
+  y = c(5, 3.6, 2.2, 5.3, 4.1, 2.9, 1.5, ry),
   lab = c(sprintf("TCGA-BRCA RNA-seq\n%d tumours / %d normals\n(%d paired)", gf("RNA-seq selected: tumours"), gf("RNA-seq selected: normals"), gf("RNA-seq: patients with tumour")),
           sprintf("TCGA-BRCA 450K methylation\n%d tumours / %d normals\n(%d paired)", gf("Methylation selected: tumours"), gf("Methylation selected: normals"), gf("Methylation: patients with tumour")),
           sprintf("Patient-matched tumours\nRNA + methylation: %d\n+ purity, PAM50, age: %d", gf("Patient-matched RNA + methylation: tumours"), gf("Matched tumours with purity")),
           "Paired tumour vs normal\nDESeq2 (RNA), limma (promoter)\n+ full-cohort sensitivity models",
           "Within-tumour association\npartial rho | purity, PAM50, age\n+ copy number; subtype heterogeneity",
-          "Prespecified tiers\nTier 1 = convergent\nlist frozen before validation",
-          "GSE15852, GSE42568\nindependent RNA", "GSE69914\nindependent 450K (+field effect)", "METABRIC\nRRBS + expression, survival",
-          "CPTAC-BRCA 2020\nRNA-protein coupling", "CCLE breast cell lines\ncell-model evidence", "Machine learning\nnested CV + external test"),
-  fill = c(rep("TCGA patient-matched discovery", 3), rep("Analysis", 3), rep("Independent cohorts", 4), "Cell model", "Machine learning"))
+          "Cell-type composition\nEpiDISH fractions\n(sensitivity analyses)",
+          "Prespecified tiers, frozen\nTier 1 (all tumours)\n+ TNBC subgroup Tier 1",
+          "GSE15852, GSE42568\nindependent RNA", "GSE69914\nindependent 450K (+field effect)", "METABRIC\nRRBS + expression, survival, TNBC",
+          "CPTAC-BRCA 2020\nRNA-protein coupling", "CCLE breast cell lines\nmethylation-expression", "5-aza-dC-treated cell lines\nGSE22250, GSE71363",
+          "Machine learning\nnested CV + external test"),
+  fill = c(rep("TCGA patient-matched discovery", 3), rep("Analysis", 4), rep("Independent cohorts", 4), "Cell models", "Cell models", "Machine learning"))
 g1 <- ggplot(box) +
-  geom_segment(data = data.table(x = c(1.75, 1.75, 1.75, 3.75, 3.75, 3.75, 3.75, 3.75, 3.75), xend = c(2.25, 2.25, 2.25, 4.25, 4.25, 4.25, 4.25, 4.25, 4.25),
-               y = c(5, 3.6, 2.2, 2.2, 2.2, 2.2, 2.2, 2.2, 2.2), yend = c(5, 3.6, 2.2, 5.4, 4.5, 3.6, 2.7, 1.8, 0.9)),
+  geom_segment(data = data.table(x = c(1.75, 1.75, 1.75, 1.75, 3, 3, 3, rep(3.9, 7)), xend = c(2.1, 2.1, 2.1, 2.1, 3, 3, 3, rep(4.1, 7)),
+               y = c(5, 3.6, 2.2, 2.2, 4.98, 3.78, 2.58, rep(1.5, 7)), yend = c(5.3, 5.3, 4.1, 2.9, 4.43, 3.22, 1.83, ry)),
                aes(x = x, xend = xend, y = y, yend = yend), arrow = arrow(length = unit(.12, "cm")), colour = "grey40", linewidth = .35) +
   geom_label(aes(x, y, label = lab, fill = fill), key_glyph = "rect", size = 2.1, label.size = .2, lineheight = .9, label.padding = unit(.18, "lines")) +
   scale_fill_manual(values = c(`TCGA patient-matched discovery` = "#FADBD8", Analysis = "#FCF3CF", `Independent cohorts` = "#D6EAF8",
-                               `Cell model` = "#D5F5E3", `Machine learning` = "#E8DAEF"), name = NULL) +
-  annotate("text", x = c(1, 3, 5), y = 6.1, label = c("Discovery (same patients)", "Integration", "Replication (no TCGA patients)"), fontface = "bold", size = 2.7) +
-  coord_cartesian(xlim = c(0, 6), ylim = c(0.4, 6.3)) + theme_void(9) + theme(legend.position = "bottom")
-save2(g1, FM, "Figure1_study_design", 7.2, 5)
+                               `Cell models` = "#D5F5E3", `Machine learning` = "#E8DAEF"), name = NULL) +
+  annotate("text", x = c(1, 3, 5), y = 6.25, label = c("Discovery (same patients)", "Integration", "Replication (no TCGA patients)"), fontface = "bold", size = 2.7) +
+  coord_cartesian(xlim = c(0, 6), ylim = c(0.35, 6.4)) + theme_void(9) + theme(legend.position = "bottom")
+save2(g1, FM, "Figure1_study_design", 7.4, 5.6)
 
 ## ============================================================= Figure 2: tumour vs normal
 pca <- rd("rna_pca_coordinates.csv"); pv <- NULL
@@ -322,4 +325,67 @@ oc <- data.table(analysis = c("Original", "Original", "Corrected", "Corrected"),
 save2(ggplot(oc, aes(tier, n, fill = analysis)) + geom_col(position = position_dodge(.8), width = .7) + geom_text(aes(label = n), position = position_dodge(.8), vjust = -.3, size = 2.5) +
   scale_fill_manual(values = c(Original = "grey60", Corrected = "#1F618D"), name = NULL) + labs(x = NULL, y = "genes", title = "Candidate counts: original vs corrected pipeline",
   subtitle = "Original tiers contained sign and annotation errors (see Supplementary Table S1)") + th + theme(legend.position = "bottom"), FS, "FigS4_original_vs_corrected", 4.8, 3.8)
+
+## ============================================================= Figure 7: demethylation, composition, TNBC
+dg1 <- rd("demethylation_GSE22250_genes.csv"); dg2 <- rd("demethylation_GSE71363_genes.csv"); dmech <- rd("demethylation_tier1_per_line_vs_CCLE_methylation.csv")
+dsum <- rd("deconvolution_summary.csv"); tsum <- rd("tnbc_summary.csv"); trep <- rd("tnbc_replication_summary.csv"); tt5 <- rd("tnbc_tier1_genes.csv")
+if (!is.null(dg1) && !is.null(dsum) && !is.null(trep)) {
+  setlev <- c("Tier 1 hyper/down", "Tier 2 hyper/down", "Tier 1 hypo/up", "RNA-only down (no promoter change)", "Background")
+  dd <- rbind(dg1[, .(dataset = "GSE22250 (7 lines)", set, logFC)], dg2[, .(dataset = "GSE71363 (MCF7, MDA-MB-231)", set, logFC)])
+  dd[, set := factor(sub(" \\(no promoter change\\)", "", set), levels = sub(" \\(no promoter change\\)", "", setlev))]
+  g7a <- ggplot(dd, aes(set, logFC, fill = set)) + geom_hline(yintercept = 0, linetype = 2, linewidth = .3) +
+    geom_boxplot(outlier.shape = NA, width = .6, linewidth = .3) + coord_cartesian(ylim = c(-1, 1.5)) + facet_wrap(~ dataset) +
+    scale_fill_manual(values = c(`Tier 1 hyper/down` = "#922B21", `Tier 2 hyper/down` = "#5DADE2", `Tier 1 hypo/up` = "#F5B041", `RNA-only down` = "#AAB7B8", Background = "grey90"), guide = "none") +
+    labs(x = NULL, y = "log2FC, 5-aza-dC vs control", title = "Demethylation re-expression (cell lines)", subtitle = "Gene sets fixed in TCGA before analysis") +
+    th + theme(axis.text.x = element_text(angle = 35, hjust = 1, size = 6.5))
+  dm2 <- dmech[!is.na(ccle_beta)][, meth_class := factor(sub(" \\(.*", "", meth_class), levels = c("unmethylated", "intermediate", "methylated"))]
+  g7b <- ggplot(dm2, aes(meth_class, logFC)) + geom_hline(yintercept = 0, linetype = 2, linewidth = .3) + geom_boxplot(outlier.shape = NA, width = .55, fill = "#F2D7D5", linewidth = .3) +
+    coord_cartesian(ylim = c(-1, 1.5)) + labs(x = "Promoter methylation of the line (CCLE RRBS)", y = "log2FC, 5-aza-dC vs untreated",
+    title = "Induction by line-specific methylation", subtitle = sprintf("GSE22250 Tier 1 hyper/down gene-line pairs (n = %d)", nrow(dm2))) + th
+  ds <- copy(dsum)[, pct := as.numeric(sub(".*\\(([0-9.]+)%\\)", "\\1", tier1_retained))][, analysis := sub("Within-tumour association", "Within-tumour", sub("Paired promoter methylation", "Paired methylation", analysis))]
+  tc <- tsum[grepl("inverse after Epi", metric)]
+  tcn <- sapply(strsplit(tc$value, "/"), function(z) 100 * as.numeric(z[1]) / as.numeric(z[2]))
+  ds <- rbind(ds[, .(analysis, pct)], data.table(analysis = c("TNBC Tier 1 hyper/down: + Epi + Fib + age", "TNBC Tier 1 hypo/up: + Epi + Fib + age"), pct = tcn))
+  ds[, analysis := factor(analysis, levels = rev(analysis))]
+  g7c <- ggplot(ds, aes(pct, analysis)) + geom_col(fill = "#1F618D", width = .65) + geom_text(aes(label = sprintf("%.1f%%", pct)), hjust = -.1, size = 2.3) +
+    coord_cartesian(xlim = c(0, 125)) + scale_x_continuous(breaks = c(0, 25, 50, 75, 100)) + labs(x = "% of Tier 1 genes retained", y = NULL, title = "Composition robustness", subtitle = "EpiDISH cell-type fractions") +
+    th + theme(axis.text.y = element_text(size = 6))
+  mt_ <- trep[grepl("METABRIC", cohort)]; gt_ <- trep[grepl("GSE69914", cohort)]
+  rb <- rbind(data.table(cohort = "METABRIC TNBC\n(inverse coupling)", group = c("TNBC Tier 1", "Background"), pct = c(mt_$pct_inverse_tier1, mt_$pct_inverse_background)),
+              data.table(cohort = sub("normal-adjacent", "adjacent", sub("healthy donors", "healthy", sub("GSE69914 ER-/PR-/HER2- cancers vs ", "GSE69914 TNBC\nvs ", gt_$cohort))), group = "TNBC Tier 1", pct = gt_$pct_same_direction))
+  ntt <- tsum[metric == "TNBC Tier 1 genes", value]; nsp <- tsum[metric == "... TNBC-specific (not overall Tier 1)", value]
+  g7d <- ggplot(rb, aes(cohort, pct, fill = group)) + geom_col(position = position_dodge(.8), width = .7) + geom_text(aes(label = sprintf("%.0f", pct)), position = position_dodge(.8), vjust = -.3, size = 2.3) +
+    scale_fill_manual(values = c(`TNBC Tier 1` = "#7D3C98", Background = "grey75"), name = NULL) + coord_cartesian(ylim = c(0, 110)) +
+    labs(x = NULL, y = "%", title = "TNBC subgroup: independent replication", subtitle = sprintf("TNBC Tier 1 = %s genes (%s not in overall Tier 1)", ntt, nsp)) +
+    th + theme(legend.position = "bottom", axis.text.x = element_text(size = 6.5))
+  save2(plot_grid(g7a, g7b, g7c, g7d, labels = "AUTO", label_size = 11, ncol = 2, rel_widths = c(1.25, 1)), FM, "Figure7_demethylation_composition_tnbc", 7.6, 7)
+}
+## Table 5: leading TNBC-specific genes
+if (!is.null(tt5)) {
+  tm <- rd("tnbc_metabric_association.csv")
+  t5 <- tt5[in_overall_tier1 == FALSE][order(rho_tnbc)][1:min(.N, 15)]
+  t5[, met := tm$rho[match(symbol, tm$symbol)]][, metp := tm$padj[match(symbol, tm$symbol)]]
+  write_tab(t5[, .(Gene = symbol, Pattern = sub(" / ", "/", pattern), `RNA log2FC (TNBC vs normal)` = f3(lfc), `Promoter delta-beta` = f3(dbeta),
+    `rho in TNBC` = f3(rho_tnbc), `rho in non-TNBC` = f3(rho_nontnbc), `Heterogeneity FDR` = fp(het_padj),
+    `rho after Epi+Fib adj.` = f3(rho_comp), `METABRIC TNBC rho` = f3(met), `METABRIC FDR` = fp(metp))], "main_table5_tnbc_specific_genes.csv")
+}
+## Supplementary: EpiDISH fractions and TNBC heterogeneity
+frx <- rd("deconvolution_EpiDISH_fractions.csv")
+if (!is.null(frx)) {
+  fl2 <- melt(frx[, .(group, Epi, Fib, IC)], id.vars = "group", variable.name = "cell", value.name = "fraction")
+  save2(plot_grid(
+    ggplot(fl2, aes(cell, fraction, fill = group)) + geom_boxplot(outlier.size = .3, linewidth = .3) + scale_fill_manual(values = c(Normal = "#2471A3", Tumor = "#C0392B"), name = NULL) +
+      labs(x = NULL, y = "EpiDISH fraction", title = "Estimated cell-type fractions (TCGA 450K)") + th + theme(legend.position = "bottom"),
+    ggplot(frx[group == "Tumor" & !is.na(purity_CPE)], aes(purity_CPE, Epi)) + geom_point(size = .5, alpha = .5, colour = "#1F618D") + geom_smooth(method = "lm", formula = y ~ x, colour = "#C0392B", linewidth = .5) +
+      labs(x = "CPE tumour purity", y = "EpiDISH epithelial fraction", title = "Epithelial fraction vs purity (tumours)",
+           subtitle = sprintf("Spearman rho = %.2f", cor(frx[group == "Tumor" & !is.na(purity_CPE)]$Epi, frx[group == "Tumor" & !is.na(purity_CPE)]$purity_CPE, method = "spearman"))) + th,
+    labels = "AUTO", ncol = 2), FS, "FigS10_EpiDISH_fractions", 7.2, 3.6)
+}
+if (!is.null(tt5)) {
+  save2(ggplot(tt5, aes(rho_nontnbc, rho_tnbc, colour = in_overall_tier1)) + geom_abline(linetype = 2) + geom_point(size = 1.1, alpha = .8) +
+    scale_colour_manual(values = c(`TRUE` = "#922B21", `FALSE` = "#7D3C98"), labels = c(`TRUE` = "also overall Tier 1", `FALSE` = "TNBC-specific"), name = NULL) +
+    geom_text_repel(data = tt5[in_overall_tier1 == FALSE][order(rho_tnbc)][1:10], aes(label = symbol), size = 2.2, colour = "black", max.overlaps = 30) +
+    labs(x = "Partial rho, non-TNBC tumours", y = "Partial rho, TNBC tumours", title = "TNBC Tier 1 genes: association in TNBC vs non-TNBC",
+         subtitle = "Adjusted for purity and age; dashed line = equal association") + th + theme(legend.position = "bottom"), FS, "FigS11_TNBC_heterogeneity", 5, 4.6)
+}
 log_msg("figures written to", FM, "and", FS)

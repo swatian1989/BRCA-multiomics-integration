@@ -6,7 +6,8 @@
 #            and curated clinical endpoints (same TCGA patients -> covariate /
 #            outcome data, NOT validation)
 #   cptac    cBioPortal CPTAC-BRCA 2020 (Krug et al., Cell 2020): proteome + RNA
-#   geo      GEO GSE15852, GSE42568 (expression arrays), GSE69914 (450K)
+#   geo      GEO GSE15852, GSE42568 (expression arrays), GSE69914 (450K),
+#            GSE22250, GSE71363 (5-aza-dC-treated breast cancer cell lines)
 #   metabric cBioPortal METABRIC: promoter methylation (RRBS), expression
 #            microarray, clinical/survival (independent cohort)
 #   ccle     CCLE (Broad legacy portal): RRBS promoter (TSS +/-1 kb) methylation
@@ -34,6 +35,8 @@ if ("tcga" %in% groups) {
   tc <- file.path(EXT, "cbioportal_tcga_brca_pancan_atlas_2018")
   for (f in c("data_log2_cna.txt", "data_clinical_patient.txt", "data_clinical_sample.txt")) dl(file.path(lfs, "brca_tcga_pan_can_atlas_2018", f), file.path(tc, f))
   for (f in c("meta_log2_cna.txt", "meta_study.txt")) dl(file.path(raw, "brca_tcga_pan_can_atlas_2018", f), file.path(tc, f))
+  # receptor status (ER/PR by IHC, HER2 by IHC/FISH) for the prespecified TNBC analysis
+  dl(file.path(lfs, "brca_tcga", "data_clinical_patient.txt"), file.path(EXT, "cbioportal_brca_tcga_legacy", "data_clinical_patient.txt"))
 }
 if ("cptac" %in% groups) {
   cp <- file.path(EXT, "cbioportal_brca_cptac_2020")
@@ -49,6 +52,9 @@ if ("geo" %in% groups) {
   dl("https://ftp.ncbi.nlm.nih.gov/geo/platforms/GPLnnn/GPL96/annot/GPL96.annot.gz", file.path(geo, "GPL96.annot.gz"))
   dl("https://ftp.ncbi.nlm.nih.gov/geo/platforms/GPLnnn/GPL570/annot/GPL570.annot.gz", file.path(geo, "GPL570.annot.gz"))
   dl("https://ftp.ncbi.nlm.nih.gov/geo/series/GSE69nnn/GSE69914/matrix/GSE69914_series_matrix.txt.gz", file.path(geo, "GSE69914_series_matrix.txt.gz"))
+  # 5-aza-2'-deoxycytidine-treated breast cancer cell lines (demethylation re-expression test)
+  dl("https://ftp.ncbi.nlm.nih.gov/geo/series/GSE22nnn/GSE22250/matrix/GSE22250_series_matrix.txt.gz", file.path(geo, "GSE22250_series_matrix.txt.gz"))
+  dl("https://ftp.ncbi.nlm.nih.gov/geo/series/GSE71nnn/GSE71363/matrix/GSE71363_series_matrix.txt.gz", file.path(geo, "GSE71363_series_matrix.txt.gz"))
 }
 if ("metabric" %in% groups) {
   mb <- file.path(EXT, "cbioportal_brca_metabric")
